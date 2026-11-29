@@ -19,24 +19,20 @@ elif(argv[2] == "repeat"):
   #      also we have lg(p) internal state size limit, however we cannot make
   #      another choice on ours also they're mixed in (could have avoiding
   #      LoEM limit). we take maximum size on them.
-  l   = min(3, int(len(argv[5:]) / 40))
-  p   = int(len(argv[6:]) / l * abs(int(argv[1])))
+  p   = int(len(argv[5:]) * abs(int(argv[1])))
   if(int(argv[1]) < 0): ext = ".pgm"
   else: ext = ".ppm"
-  cmd = argv[3:5]
-  cmds = []
-  for s in range(0, 3): cmds.append(["convert"])
+  cmd  = argv[3:5]
+  cmd2 = ["convert"]
   for line in argv[5:]:
     subprocess.call(["convert", line, "-scale", str(p) + "@", "-equalize", "-compress", "none", line + ext])
     cmd.append(line + ext)
   for t in range(0, 11):
     subprocess.call(cmd)
-    for s in range(0, 3):
-      subprocess.call(["mv", "predg" + str(s) + ".ppm", "predg" + str(s) + "-" + str(t) + ".ppm"])
-      cmds[s].append("predg" + str(s) + "-" + str(t) + ".ppm")
-  for s in range(0, 3):
-    cmds[s].extend(["-average", "-negate", "-contrast-stretch", "0%", "p" + str(s) + ".png"])
-    subprocess.call(cmds[s])
+    subprocess.call(["mv", "predg.ppm", "predg" + str(t) + ".ppm"])
+    cmd2.append("predg" + str(t) + ".ppm")
+  cmd2.extend(["-average", "-negate", "-contrast-stretch", "0%", "pred.png"])
+  subprocess.call(cmd2)
 elif(argv[2] == "move"):
   t = 0
   for f in argv[3:]:
