@@ -360,12 +360,8 @@ int main(int argc, const char* argv[]) {
               srcm[nn] = min(srcm[nn], works[nn]);
             }
           }
-          if(int(dstM[0] - dstm[0]) >= inss[i].first  / 2 &&
-             int(dstM[1] - dstm[1]) >= inss[i].second / 2) continue;
-          if(loop == 1 && int(srcM[0] - srcm[0]) <= inss[i].first  / 2 &&
-             int(srcM[1] - srcm[1]) <= inss[i].second / 2) continue;
-          if(loop != 1 && int(srcM[0] - srcm[0]) >= inss[j].first  / 2 &&
-             int(srcM[1] - srcm[1]) >= inss[j].second / 2) continue;
+          if(! (dstM[1] - dstm[1]) || ! (dstM[0] - dstm[0]) ||
+             ! (srcM[1] - srcm[1]) || ! (srcM[0] - srcm[0]) ) continue;
           std::cout << argv[0] << " cut \"" << ins[i] << "\" " << int(dstm[0])
             << " " << int(dstm[1]) << " " << int(dstM[0] - dstm[0]) << " " <<
               int(dstM[1] - dstm[1]) << " " << i << "-" << j << "-" << k <<

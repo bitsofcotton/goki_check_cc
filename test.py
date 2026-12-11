@@ -12,22 +12,24 @@ rot    = 0
 
 if(len(argv) < 3):
   print("no much argments.")
-elif(argv[2] == "repeat"):
-  # N.B. only information entropy reason on the surface of i/o we cannot avoid
-  #      this limit because the enlarge then shrink causes only a input image
-  #      copy structure condition.
-  #      also we have lg(p) internal state size limit, however we cannot make
-  #      another choice on ours also they're mixed in (could have avoiding
-  #      LoEM limit). we take maximum size on them.
-  p   = int(len(argv[5:]) * abs(int(argv[1])))
-  if(int(argv[1]) < 0): ext = ".pgm"
+elif(argv[2].lower() == "repeat"):
+  # N.B. entropy surface cut * internal PRNG heat ratio condition.
+  if(argv[2][0] == 'R'): ext = ".pgm"
   else: ext = ".ppm"
-  cmd  = argv[3:5]
+  p = int(len(argv[3:]))
+  if(argv[2][1] == 'E'): p *= pow(128, 1. / (1. + .5))
+  if(argv[2][3] == 'E'): p *= pow(128, .5 / (1. + .5))
+  p = int(p)
+  cmd  = [argv[1], "p"]
   cmd2 = ["convert"]
-  for line in argv[5:]:
-    subprocess.call(["convert", line, "-scale", str(p) + "@", "-equalize", "-compress", "none", line + ext])
+  for line in argv[3:]:
+    if(argv[2][2] == 'P'):
+      subprocess.call(["convert", line, "-scale", str(int(pow(p, .5))) + "x" + str(int(pow(p, .5))) + "!", "-equalize", "-compress", "none", line + ext])
+    else:
+      subprocess.call(["convert", line, "-scale", str(p) + "@", "-equalize", "-compress", "none", line + ext])
     cmd.append(line + ext)
-  for t in range(0, 11):
+  # XXX: 2/3 -> .9 insurance twice.
+  for t in range(0, 22):
     subprocess.call(cmd)
     subprocess.call(["mv", "predg.ppm", "predg" + str(t) + ".ppm"])
     cmd2.append("predg" + str(t) + ".ppm")
