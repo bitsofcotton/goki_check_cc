@@ -14,11 +14,17 @@ if(len(argv) < 3):
   print("no much argments.")
 elif(argv[2].lower() == "repeat"):
   # N.B. entropy surface cut * internal PRNG heat ratio condition.
-  if(argv[2][0] == 'R'): ext = ".pgm"
-  else: ext = ".ppm"
   p = int(len(argv[3:]))
-  if(argv[2][1] == 'E'): p *= pow(128, 1. / (1. + .5))
-  if(argv[2][3] == 'E'): p *= pow(128, .5 / (1. + .5))
+  # N.B. exact external of the input stream, trust PRNG causes each dimension.
+  if(argv[2][1] == 'E'): p *= 4 * 4
+  # N.B. internal description of the input stream, also trust PRNG hard.
+  if(argv[2][3] == 'E'): p *= 2 * 2
+  # N.B. isotropy crop.
+  if(argv[2][4] == 'A'): p *= 2
+  if(argv[2][0] == 'R'): ext = ".pgm"
+  else:
+    ext = ".ppm"
+    p  /= 3.
   p = int(p)
   cmd  = [argv[1], "p"]
   cmd2 = ["convert"]
@@ -28,13 +34,13 @@ elif(argv[2].lower() == "repeat"):
     else:
       subprocess.call(["convert", line, "-scale", str(p) + "@", "-equalize", "-compress", "none", line + ext])
     cmd.append(line + ext)
-  # XXX: 2/3 -> .9 insurance twice.
-  for t in range(0, 22):
+  # N.B. 2/3 -> .9
+  for t in range(0, 11):
     subprocess.call(cmd)
     subprocess.call(["mv", "predg.ppm", "predg" + str(t) + ".ppm"])
     cmd2.append("predg" + str(t) + ".ppm")
   cmd2.extend(["-average", "-negate", "-contrast-stretch", "0%", "pred.png"])
-  subprocess.call(cmd2)
+  if(argv[2][5] == 'T'): subprocess.call(cmd2)
 elif(argv[2] == "move"):
   t = 0
   for f in argv[3:]:
